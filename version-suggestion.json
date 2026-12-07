@@ -1,6 +1,6 @@
 {
   "repo": "Retraite",
-  "last_tag": "v0.0.2",
+  "last_tag": "v0.0.3",
   "suggestion": "minor",
   "source": "japicmp",
   "commit_based_guess": "patch",
