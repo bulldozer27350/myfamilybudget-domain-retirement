@@ -1,6 +1,7 @@
 package com.moe.myfamilybudget.domain.retirement.core.persistence;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -13,4 +14,8 @@ import org.springframework.stereotype.Repository;
 public interface PensionSettingsRepository extends JpaRepository<PensionSettingsEntity, Long> {
 
     Optional<PensionSettingsEntity> findFirstByOrderByIdAsc();
+
+    Optional<PensionSettingsEntity> findByWorkspaceId(UUID workspaceId);
+
+    void deleteAllByWorkspaceId(UUID workspaceId);
 }

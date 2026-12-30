@@ -7,6 +7,7 @@ import java.util.List;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceScopedEntity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -17,6 +18,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 /**
  * Hypotheses et personnes du domaine Retraite, cible JPA autonome (DB-1000).
@@ -36,8 +38,11 @@ import jakarta.persistence.Table;
  * {@code salaryHistory}) chargees par jointure declencheraient une {@code MultipleBagFetchException}.
  */
 @Entity
-@Table(name = "pension_plan")
-public class PensionPlanEntity {
+@Table(
+        name = "pension_plan",
+        uniqueConstraints = @UniqueConstraint(name = "uq_pension_plan_workspace", columnNames = {"workspace_id"})
+)
+public class PensionPlanEntity extends WorkspaceScopedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

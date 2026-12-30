@@ -2,6 +2,7 @@ package com.moe.myfamilybudget.domain.retirement.core.persistence;
 
 import java.math.BigDecimal;
 
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceScopedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -18,7 +19,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "pension_salary")
-public class PensionSalaryEntity {
+public class PensionSalaryEntity extends WorkspaceScopedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

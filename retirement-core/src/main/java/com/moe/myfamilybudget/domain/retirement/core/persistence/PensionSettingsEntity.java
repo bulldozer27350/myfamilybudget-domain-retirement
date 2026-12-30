@@ -1,11 +1,13 @@
 package com.moe.myfamilybudget.domain.retirement.core.persistence;
 
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceScopedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 /**
  * Paramètres généraux dont le silo Retraite est propriétaire (SILO-220, lot A) : année de naissance et âge de
@@ -19,8 +21,11 @@ import jakarta.persistence.Table;
  * croissance sont portés par {@link PensionPlanEntity}.
  */
 @Entity
-@Table(name = "pension_settings")
-public class PensionSettingsEntity {
+@Table(
+        name = "pension_settings",
+        uniqueConstraints = @UniqueConstraint(name = "uq_pension_settings_workspace", columnNames = {"workspace_id"})
+)
+public class PensionSettingsEntity extends WorkspaceScopedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

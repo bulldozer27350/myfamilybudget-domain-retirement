@@ -2,7 +2,10 @@ package com.moe.myfamilybudget.domain.retirement.core.persistence;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
+
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceContext;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Primary;
@@ -65,7 +68,8 @@ public class JpaRetirementStore
 
     @Override
     public RetirementModel getRetirement() {
-        return planRepository.findFirstByOrderByIdAsc()
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return planRepository.findByWorkspaceId(workspaceId)
                 .map(PensionEntityMapper::toModel)
                 .orElse(DEFAULT_RETIREMENT);
     }
@@ -76,7 +80,8 @@ public class JpaRetirementStore
 
     @Override
     public RetirementSettingsModel getRetirementSettings() {
-        return settingsRepository.findFirstByOrderByIdAsc()
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return settingsRepository.findByWorkspaceId(workspaceId)
                 .map(PensionSettingsMapper::toModel)
                 .orElseGet(() -> new RetirementSettingsModel(DEFAULT_BIRTH_YEAR, DEFAULT_RETIRE_AGE));
     }
@@ -142,25 +147,46 @@ public class JpaRetirementStore
     }
 
     private void updateSettingsField(Consumer<PensionSettingsEntity> mutation) {
-        PensionSettingsEntity entity = settingsRepository.findFirstByOrderByIdAsc()
-                .orElseGet(PensionSettingsEntity::new);
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        PensionSettingsEntity entity = settingsRepository.findByWorkspaceId(workspaceId)
+                .orElseGet(() -> {
+                    PensionSettingsEntity created = new PensionSettingsEntity();
+                    created.setWorkspaceId(workspaceId);
+                    return created;
+                });
         mutation.accept(entity);
         settingsRepository.save(entity);
     }
 
     private void rewritePlan(RetirementModel model) {
-        planRepository.deleteAll();
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        planRepository.deleteAllByWorkspaceId(workspaceId);
         planRepository.flush();
         if (model != null) {
-            planRepository.save(PensionEntityMapper.toEntity(model));
+            PensionPlanEntity entity = PensionEntityMapper.toEntity(model);
+            entity.setWorkspaceId(workspaceId);
+            if (entity.getPeople() != null) {
+                for (PensionPersonEntity person : entity.getPeople()) {
+                    person.setWorkspaceId(workspaceId);
+                    if (person.getSalaryHistory() != null) {
+                        for (PensionSalaryEntity salary : person.getSalaryHistory()) {
+                            salary.setWorkspaceId(workspaceId);
+                        }
+                    }
+                }
+            }
+            planRepository.save(entity);
         }
     }
 
     private void rewriteSettings(RetirementSettingsModel model) {
-        settingsRepository.deleteAll();
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        settingsRepository.deleteAllByWorkspaceId(workspaceId);
         settingsRepository.flush();
         if (model != null) {
-            settingsRepository.save(PensionSettingsMapper.toEntity(model));
+            PensionSettingsEntity entity = PensionSettingsMapper.toEntity(model);
+            entity.setWorkspaceId(workspaceId);
+            settingsRepository.save(entity);
         }
     }
 

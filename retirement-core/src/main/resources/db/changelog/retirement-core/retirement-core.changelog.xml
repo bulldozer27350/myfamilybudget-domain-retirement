@@ -80,4 +80,74 @@
         <addForeignKeyConstraint baseColumnNames="person_id" baseTableName="pension_salary" constraintName="fkpm1jw74mn37cs041iv9bqh4a" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="pension_person" validate="true"/>
     </changeSet>
 
+    <!--
+        EPIC-08 (DATA-001 à DATA-004) : isolation par Workspace et RLS PostgreSQL.
+    -->
+    <changeSet id="retirement-core-7-workspace-columns" author="epic-08">
+        <addColumn tableName="pension_plan">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addUniqueConstraint tableName="pension_plan" columnNames="workspace_id" constraintName="uq_pension_plan_workspace"/>
+        <addColumn tableName="pension_person">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="pension_salary">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="pension_settings">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addUniqueConstraint tableName="pension_settings" columnNames="workspace_id" constraintName="uq_pension_settings_workspace"/>
+    </changeSet>
+
+    <changeSet id="retirement-core-8-workspace-rls-pg" author="epic-08" dbms="postgresql">
+        <sql>
+            ALTER TABLE pension_plan ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE pension_plan FORCE ROW LEVEL SECURITY;
+            CREATE POLICY pension_plan_workspace_isolation ON pension_plan
+                USING (workspace_id = current_setting('app.workspace_id', true)::uuid)
+                WITH CHECK (workspace_id = current_setting('app.workspace_id', true)::uuid);
+
+            ALTER TABLE pension_person ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE pension_person FORCE ROW LEVEL SECURITY;
+            CREATE POLICY pension_person_workspace_isolation ON pension_person
+                USING (workspace_id = current_setting('app.workspace_id', true)::uuid)
+                WITH CHECK (workspace_id = current_setting('app.workspace_id', true)::uuid);
+
+            ALTER TABLE pension_salary ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE pension_salary FORCE ROW LEVEL SECURITY;
+            CREATE POLICY pension_salary_workspace_isolation ON pension_salary
+                USING (workspace_id = current_setting('app.workspace_id', true)::uuid)
+                WITH CHECK (workspace_id = current_setting('app.workspace_id', true)::uuid);
+
+            ALTER TABLE pension_settings ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE pension_settings FORCE ROW LEVEL SECURITY;
+            CREATE POLICY pension_settings_workspace_isolation ON pension_settings
+                USING (workspace_id = current_setting('app.workspace_id', true)::uuid)
+                WITH CHECK (workspace_id = current_setting('app.workspace_id', true)::uuid);
+        </sql>
+        <rollback>
+            DROP POLICY IF EXISTS pension_settings_workspace_isolation ON pension_settings;
+            ALTER TABLE pension_settings NO FORCE ROW LEVEL SECURITY;
+            ALTER TABLE pension_settings DISABLE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS pension_salary_workspace_isolation ON pension_salary;
+            ALTER TABLE pension_salary NO FORCE ROW LEVEL SECURITY;
+            ALTER TABLE pension_salary DISABLE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS pension_person_workspace_isolation ON pension_person;
+            ALTER TABLE pension_person NO FORCE ROW LEVEL SECURITY;
+            ALTER TABLE pension_person DISABLE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS pension_plan_workspace_isolation ON pension_plan;
+            ALTER TABLE pension_plan NO FORCE ROW LEVEL SECURITY;
+            ALTER TABLE pension_plan DISABLE ROW LEVEL SECURITY;
+        </rollback>
+    </changeSet>
+
 </databaseChangeLog>
