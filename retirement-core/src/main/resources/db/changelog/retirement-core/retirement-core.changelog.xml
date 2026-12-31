@@ -85,23 +85,23 @@
     -->
     <changeSet id="retirement-core-7-workspace-columns" author="epic-08">
         <addColumn tableName="pension_plan">
-            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+            <column name="workspace_id" type="UUID" defaultValueComputed="CAST('00000000-0000-0000-0000-000000000001' AS UUID)">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
         <addUniqueConstraint tableName="pension_plan" columnNames="workspace_id" constraintName="uq_pension_plan_workspace"/>
         <addColumn tableName="pension_person">
-            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+            <column name="workspace_id" type="UUID" defaultValueComputed="CAST('00000000-0000-0000-0000-000000000001' AS UUID)">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
         <addColumn tableName="pension_salary">
-            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+            <column name="workspace_id" type="UUID" defaultValueComputed="CAST('00000000-0000-0000-0000-000000000001' AS UUID)">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
         <addColumn tableName="pension_settings">
-            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+            <column name="workspace_id" type="UUID" defaultValueComputed="CAST('00000000-0000-0000-0000-000000000001' AS UUID)">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
