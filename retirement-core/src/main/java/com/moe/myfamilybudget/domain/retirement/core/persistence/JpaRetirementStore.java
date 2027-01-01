@@ -7,6 +7,8 @@ import java.util.function.Consumer;
 
 import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceContext;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
@@ -38,6 +40,8 @@ import com.moe.myfamilybudget.domain.retirement.port.RetirementWriter;
 @Primary
 public class JpaRetirementStore
         implements RetirementReader, RetirementWriter, RetirementSettingsReader, RetirementSnapshotWriter {
+
+    private static final Logger LOG = LoggerFactory.getLogger(JpaRetirementStore.class);
 
     private static final int DEFAULT_BIRTH_YEAR = 1985;
     private static final int DEFAULT_RETIRE_AGE = 64;
@@ -211,6 +215,7 @@ public class JpaRetirementStore
             }
             return new BigDecimal(text);
         } catch (RuntimeException e) {
+            LOG.warn("Valeur numerique decimale illisible, valeur par defaut '{}' utilisee : '{}'", fallback, value, e);
             return fallback;
         }
     }
@@ -232,6 +237,7 @@ public class JpaRetirementStore
             }
             return Integer.parseInt(text);
         } catch (RuntimeException e) {
+            LOG.warn("Valeur entiere illisible, valeur par defaut '{}' utilisee : '{}'", fallback, value, e);
             return fallback;
         }
     }
